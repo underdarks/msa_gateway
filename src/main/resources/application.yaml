@@ -6,22 +6,33 @@ server:
 #    org.springframework.cloud.gateway: TRACE
 #    reactor.netty: DEBUG
 
+
+
 spring:
   cloud:
     gateway:
       server:
         webflux:
           routes:
-            - id: order-service
-              uri: http://localhost:8081
+            - id: order-service #라우트 식별자
+#              uri: http://localhost:8081 #LB 적용 전
+              uri: lb://order-service-local  #LB 적용 후(Eureka에서 서비스 찾아 로드밸런싱, order-service의 spring.application.name 값)
               predicates:
                 - Path=/api/v1/orders/**
               filters:
                 - StripPrefix=1
 
-            - id: user-service
-              uri: http://localhost:8082
+            - id: user-service #라우트 식별자
+#              uri: http://localhost:8082 #LB 적용 전
+              uri: lb://user-service-local #LB 적용 후(Eureka에서 서비스 찾아 로드밸런싱, user-service의 spring.application.name 값)
               predicates:
                 - Path=/api/v1/users/**
               filters:
                 - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/ # Eureka Server 주소
+  instance:
+    prefer-ip-address: true # hostname 대신 IP로 Eureka에 등록(도커/컨테이너 환경에서 중요)
